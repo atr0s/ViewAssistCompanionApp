@@ -59,8 +59,8 @@ import com.msp1974.vacompanion.ui.VADialog
 import com.msp1974.vacompanion.ui.VAViewModel
 import com.msp1974.vacompanion.ui.components.UUIDEditDialog
 import com.msp1974.vacompanion.ui.components.VADialog
-import com.msp1974.vacompanion.ui.layouts.BlackScreen
 import com.msp1974.vacompanion.ui.layouts.ConnectionScreen
+import com.msp1974.vacompanion.ui.layouts.MainScreenContent
 import com.msp1974.vacompanion.ui.layouts.SettingsLayout
 import com.msp1974.vacompanion.ui.layouts.WebViewScreen
 import com.msp1974.vacompanion.ui.theme.AppTheme
@@ -178,9 +178,10 @@ class MainActivity : AppCompatActivity(), EventListener, ComponentCallbacks2 {
                         modifier = Modifier.fillMaxSize(),
                         color = Color.Black
                     ) {
-                        when {
-                            vaUiState.screenBlank -> BlackScreen()
-                            vaUiState.satelliteRunning -> {
+                        MainScreenContent(
+                            screenBlank = vaUiState.screenBlank,
+                            satelliteRunning = vaUiState.satelliteRunning,
+                            dashboard = {
                                 Box(modifier = Modifier.fillMaxSize()) {
                                     WebViewScreen(webView)
                                     if (vaUiState.showMenu) {
@@ -193,13 +194,13 @@ class MainActivity : AppCompatActivity(), EventListener, ComponentCallbacks2 {
                                         )
                                     }
                                 }
-                            }
-                            else -> {
+                            },
+                            connecting = {
                                 Box(modifier = Modifier.padding(padding)) {
                                     ConnectionScreen()
                                 }
-                            }
-                        }
+                            },
+                        )
 
                         vaUiState.onboardingDeviceId?.let { defaultId ->
                             UUIDEditDialog(
