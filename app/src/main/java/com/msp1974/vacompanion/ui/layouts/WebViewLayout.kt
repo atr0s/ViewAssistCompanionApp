@@ -49,10 +49,8 @@ fun WebViewScreen (webView: CustomWebView, vaViewModel: VAViewModel = viewModel(
     val sheetState = rememberModalBottomSheetState()
     val density = LocalDensity.current
 
-    // WebViewScreen is only ever composed while the dashboard should actually be visible (see
-    // MainActivity's screenBlank/satelliteRunning when-block) - use that composition lifecycle to
-    // stop any WebView processing (including in-page video/WebRTC decode) as soon as it isn't,
-    // rather than relying on the view merely being detached from the window.
+    // WebViewScreen stays composed under the screen saver (see MainScreenContent), so pause the
+    // WebView (including in-page video/WebRTC decode) while blank and when leaving composition.
     DisposableEffect(webView) {
         webView.onResume()
         webView.resumeTimers()
@@ -61,6 +59,8 @@ fun WebViewScreen (webView: CustomWebView, vaViewModel: VAViewModel = viewModel(
             webView.pauseTimers()
         }
     }
+
+    PauseWhileBlank(webView, vaUiState.screenBlank)
 
     LaunchedEffect(webView) {
         webView.setOnGestureListener(object : WebViewGestureDetector.OnGestureListener {
@@ -218,3 +218,15 @@ fun WebView(
 
 
 
+@Composable
+fun PauseWhileBlank(webView: android.webkit.WebView, screenBlank: Boolean) {
+    LaunchedEffect(webView, screenBlank) {
+        if (screenBlank) {
+            webView.onPause()
+            webView.pauseTimers()
+        } else {
+            webView.onResume()
+            webView.resumeTimers()
+        }
+    }
+}
